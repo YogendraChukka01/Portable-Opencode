@@ -238,7 +238,7 @@ If the USB filesystem is mounted with `noexec`, execution from that mount is dis
 
 ## 📌 Version Pinning
 
-Set `OPENCODE_VERSION` when you want the launcher to use a specific OpenCode version.
+Set `OPENCODE_VERSION` to an exact OpenCode release number. An installed release is reused when it matches the pin (or when no pin is set). Changing the pin resolves and verifies the requested release before launching; it needs network access.
 
 ### Linux
 

@@ -92,6 +92,10 @@ resolve_opencode() {
         return 1
     fi
 
+    if [ -n "${OPENCODE_VERSION:-}" ] && [ "$OPENCODE_VERSION" != "$OPENCODE_VER" ]; then
+        echo "ERROR: OPENCODE_VERSION must identify an exact release version."
+        return 1
+    fi
     echo "      Resolved OpenCode $OPENCODE_VER ($OC_ARCH / $LIBC) ..."
     tgz="$TEMP_DIR/opencode-${OPENCODE_VER}.tgz"
 
@@ -221,17 +225,23 @@ else
     echo "[1/3] Portable Node.js runtime found. OK."
 fi
 
-if [ -z "$(locate_opencode)" ]; then
-    echo "[2/3] OpenCode is not yet installed. Resolving + verifying package..."
+installed_version=""
+if [ -r "$APP_DIR/OPENCODE_VERSION" ]; then
+    installed_version="$(cat "$APP_DIR/OPENCODE_VERSION")"
+fi
+if [ -z "$(locate_opencode)" ] || {
+    [ -n "${OPENCODE_VERSION:-}" ] && [ "$OPENCODE_VERSION" != "$installed_version" ]
+}; then
+    echo "[2/3] Resolving and verifying the requested OpenCode release..."
     export PATH="$ENGINE_DIR/bin:$PATH"
     export npm_config_cache="$NPMCACHE_DIR"
     resolve_opencode
     "$NPM_CMD" install "$OPENCODE_TGZ" --prefix "$APP_DIR" --no-fund --no-audit --no-bin-links --loglevel=error
-    printf '%s\n' "$OPENCODE_VER" > "$APP_DIR/OPENCODE_VERSION"
     if [ -z "$(locate_opencode)" ]; then
         echo "ERROR: OpenCode installation completed without a runnable binary."
         exit 1
     fi
+    printf '%s\n' "$OPENCODE_VER" > "$APP_DIR/OPENCODE_VERSION"
     echo "      OpenCode $OPENCODE_VER installed successfully."
 else
     echo "[2/3] OpenCode already installed. OK."
