@@ -42,6 +42,8 @@ It keeps the required runtime, OpenCode application, configuration, cache, tempo
 
 ## ⚡ Quick Start
 
+[Download the source ZIP](https://github.com/YogendraChukka01/Portable-Opencode/archive/refs/heads/main.zip), extract it, and copy the `OpenCode-Portable/` folder to your drive. This is the launcher source, not a prebuilt installer. First launch needs internet access if the required packages aren’t already cached.
+
 ### Windows
 
 1. Copy `OpenCode-Portable/` to a writable USB drive.
