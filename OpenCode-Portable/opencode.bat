@@ -51,10 +51,15 @@ if not exist "%NODE_EXE%" (
 )
 
 call :LOCATE_OPENCODE
-if defined OPENCODE_BIN goto :OC_ALREADY
+if not defined OPENCODE_BIN goto :OC_INSTALL
+if not defined OPENCODE_VERSION goto :OC_ALREADY
+powershell -NoProfile -Command "$f = Join-Path $env:APP_DIR 'OPENCODE_VERSION'; if ((Test-Path -LiteralPath $f) -and (([IO.File]::ReadAllText($f)).Trim() -ceq $env:OPENCODE_VERSION)) { exit 0 }; exit 1"
+if not errorlevel 1 goto :OC_ALREADY
 
-echo [2/3] OpenCode is not yet installed. Resolving + verifying package...
+:OC_INSTALL
+echo [2/3] Resolving and verifying the requested OpenCode release...
 call :GET_OPENCODE
+if errorlevel 1 goto :FAIL_OC
 if not defined OPENCODE_TGZ goto :FAIL_OC
 
 set "PATH=%NODE_DIR%;%PATH%"
@@ -63,6 +68,7 @@ set "npm_config_prefix=%APP_DIR%"
 "%NODE_EXE%" "%NPM_CLI%" install "%OPENCODE_TGZ%" --prefix "%APP_DIR%" --no-fund --no-audit --no-bin-links --loglevel=error
 set "NPM_RC=%errorlevel%"
 echo        npm exit code: %NPM_RC%
+if not "%NPM_RC%"=="0" goto :FAIL_OC
 
 call :LOCATE_OPENCODE
 if not defined OPENCODE_BIN (
@@ -70,6 +76,7 @@ if not defined OPENCODE_BIN (
     goto :FAIL_OC
 )
 call :RECORD_OC_VERSION
+if errorlevel 1 goto :FAIL_OC
 
 echo       OpenCode installed successfully.
 goto :OC_DONE
@@ -165,6 +172,7 @@ if exist "%OC_PS1%" del "%OC_PS1%" >nul 2>&1
 >> "%OC_PS1%" echo   $url = if ($ver^) { "$base/$ver" } else { "$base/latest" }
 >> "%OC_PS1%" echo   $meta = Invoke-RestMethod -Uri $url
 >> "%OC_PS1%" echo   $version = $meta.version
+>> "%OC_PS1%" echo   if ($ver -and ($ver -cne $version^)^) { throw 'OPENCODE_VERSION must identify an exact release version.' }
 >> "%OC_PS1%" echo   $integrity = $meta.dist.integrity
 >> "%OC_PS1%" echo   $tarball = $meta.dist.tarball
 >> "%OC_PS1%" echo   if (-not $version -or -not $integrity -or -not $tarball^) { throw 'Incomplete npm package metadata.' }
@@ -202,11 +210,9 @@ if exist "%OC_VER%" call :SET_OC_TARBALL
 exit /b 0
 
 :RECORD_OC_VERSION
-if exist "%OC_VER%" (
-    set /p OCV=<"%OC_VER%"
-    >"%APP_DIR%\OPENCODE_VERSION" echo %OCV%
-)
-exit /b 0
+if not exist "%OC_VER%" exit /b 1
+copy /y "%OC_VER%" "%APP_DIR%\OPENCODE_VERSION" >nul
+exit /b %errorlevel%
 
 :SET_OC_TARBALL
 set /p OCV=<"%OC_VER%"
