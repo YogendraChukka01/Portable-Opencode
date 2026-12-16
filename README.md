@@ -42,7 +42,7 @@ It keeps the required runtime, OpenCode application, configuration, cache, tempo
 
 ## ⚡ Quick Start
 
-[Download the source ZIP](https://github.com/YogendraChukka01/Portable-Opencode/archive/refs/heads/main.zip), extract it, and copy the `OpenCode-Portable/` folder to your drive. This is the launcher source, not a prebuilt installer. First launch needs internet access if the required packages aren’t already cached.
+[Download the source ZIP](https://github.com/YogendraChukka01/Portable-Opencode/archive/refs/heads/main.zip), extract it, and copy the `OpenCode-Portable/` folder to your drive. This is the launcher source, not a prebuilt installer. Use an internet connection for first-time setup. A cached download alone does not let you install OpenCode offline.
 
 ### Windows
 
@@ -67,7 +67,7 @@ chmod +x opencode.sh
 ./opencode.sh
 ```
 
-On first provisioning, the launcher obtains required packages when they are not already present on the USB drive.
+On first setup, the launcher prepares the runtime and installs OpenCode on the USB drive.
 
 ---
 
@@ -261,7 +261,7 @@ Keeping the required runtime and application package on the USB drive also allow
 
 ## 🌐 Network Usage
 
-When required packages are not already present, the launcher obtains them from their configured package sources.
+When OpenCode is not installed, the launcher checks the npm registry even if the download archive is already cached.
 
 After the runtime and OpenCode application are provisioned on the USB drive, those local copies are reused on subsequent launches.
 
